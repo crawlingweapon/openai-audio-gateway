@@ -1,0 +1,11 @@
+# Allow only the files needed to build the Go binary.
+**
+!go.mod
+!go.sum
+!main.go
+!config/*.go
+!logging/*.go
+!metrics/*.go
+!server/*.go
+!transcode/*.go
+**/*_test.go

@@ -3,3 +3,6 @@
 *.test
 coverage.out
 generated_keys.yaml
+/config.yaml
+/keys/
+/.env

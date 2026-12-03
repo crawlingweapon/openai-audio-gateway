@@ -1,0 +1,17 @@
+services:
+  audio-gateway:
+    build: .
+    # Required if the config files are owned by your user account
+    # Set in .env or directly here, e.g. "1000:1000"
+    # GATEWAY_GID=1000
+    # GATEWAY_UID=1000
+    user: "${GATEWAY_UID:?set GATEWAY_UID}:${GATEWAY_GID:?set GATEWAY_GID}"
+    ports:
+      - 8086:8086
+    # Extra hosts is only required if the docker host has a localhost only API endpoint
+    #extra_hosts:
+    #  - "host.docker.internal=host-gateway"
+    volumes:
+      - ./config.yaml:/etc/audio-gateway/config.yaml:ro
+      - ./keys:/etc/audio-gateway/keys:rw
+    stop_grace_period: 20s
