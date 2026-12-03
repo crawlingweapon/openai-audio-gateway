@@ -5,8 +5,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"mime"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
+	"strings"
 	"time"
 
 	"github.com/crawlingweapon/openai-audio-gateway/config"
@@ -131,7 +134,22 @@ func (s *Server) handleTranscriptions(w http.ResponseWriter, r *http.Request) {
 			if err := mw.WriteField("model", upstreamModel); err != nil {
 				return nil, err
 			}
-			fw, err := mw.CreateFormFile(fieldName, fileHeader.Filename)
+			var fw io.Writer
+			var err error
+			if needsWAV || format == "wav" {
+				filename := fileHeader.Filename
+				if !strings.HasSuffix(filename, ".wav") {
+					filename = "audio.wav"
+				}
+				header := make(textproto.MIMEHeader)
+				header.Set("Content-Disposition", mime.FormatMediaType("form-data", map[string]string{
+					"name": fieldName, "filename": filename,
+				}))
+				header.Set("Content-Type", transcode.ContentTypeFor("wav"))
+				fw, err = mw.CreatePart(header)
+			} else {
+				fw, err = mw.CreateFormFile(fieldName, fileHeader.Filename)
+			}
 			if err != nil {
 				return nil, err
 			}
